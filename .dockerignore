@@ -4,3 +4,5 @@ supabase/
 node_modules/
 .git/
 .superpowers/
+
+web/credentials.js

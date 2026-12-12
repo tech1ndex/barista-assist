@@ -58,10 +58,14 @@ is committed empty and holds values only.
 
 **In a container**, the entrypoint writes it from the environment at startup:
 
-    docker run --rm -d --name barista-assist -p 8080:80 \
+    docker run --rm -d --name barista-assist -p 8080:8080 \
       -e SUPABASE_URL='https://<project-ref>.supabase.co' \
       -e SUPABASE_ANON_KEY='sb_publishable_...' \
       barista-assist
+
+The container runs as UID 101 and listens on port 8080. Mount a writable
+`/tmp` for Nginx and the generated credentials module when using a read-only
+root filesystem. Docker builds exclude the local `web/credentials.js`.
 
 Set both or neither. Setting only one exits 1 at startup rather than silently
 falling back to local-only, which looks like the credentials were ignored.
