@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# nginx:alpine runs every executable script in /docker-entrypoint.d/ before
+# The Nginx entrypoint runs every executable script in /docker-entrypoint.d/ before
 # starting nginx. This one writes credentials.js from the environment, so the
 # image ships with no credentials baked in.
 #
@@ -10,20 +10,15 @@ set -eu
 # designed for that, and row-level security is what protects the data. This
 # keeps the key out of git and out of the image.
 
-target=/usr/share/nginx/html/credentials.js
+target=/tmp/credentials.js
 
 url="${SUPABASE_URL:-}"
 key="${SUPABASE_ANON_KEY:-}"
 
-if [ -z "$url" ] && [ -z "$key" ]; then
-  echo "$0: SUPABASE_URL and SUPABASE_ANON_KEY unset; leaving credentials.js empty (local-only mode)"
-  exit 0
-fi
-
-# Half-configured is always a mistake, and it fails confusingly at runtime:
-# isConfigured() returns false and the app silently runs local-only, looking
-# like the credentials were ignored. Fail loudly at startup instead.
-if [ -z "$url" ] || [ -z "$key" ]; then
+# Both empty selects local-only mode. Always regenerate the file on restart.
+if [ -z "$url$key" ]; then
+  echo "$0: local-only mode"
+elif [ -z "$url" ] || [ -z "$key" ]; then
   echo "$0: set both SUPABASE_URL and SUPABASE_ANON_KEY, or neither" >&2
   exit 1
 fi
@@ -43,4 +38,4 @@ export const SUPABASE_URL = '$url';
 export const SUPABASE_ANON_KEY = '$key';
 EOF
 
-echo "$0: wrote credentials.js for $url"
+echo "$0: wrote credentials.js"
