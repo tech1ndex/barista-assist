@@ -1,4 +1,4 @@
-FROM nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+FROM quay.io/nginx/nginx-unprivileged:stable-alpine@sha256:b21a4fb0c5ab736b3f6f6f268d1b99880a1e5b3d45bab58791280ec317aaa25d
 
 COPY web/ /usr/share/nginx/html/
 COPY --chmod=755 docker/40-write-config.sh /docker-entrypoint.d/40-write-config.sh
